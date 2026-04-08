@@ -3,12 +3,17 @@ import { MainComponent } from './Pages/main/main.component';
 
 import { ReturntypelistComponent } from './Pages/returntypelist/returntypelist.component';
 import { ReturnFormComponent } from './Pages/returntype/returntype.component';
+import { LoginComponent } from './Pages/login/login.component';
 
 export const routes: Routes = [
-    {
+  {
     path: '',
-    redirectTo: '/main',
+    redirectTo: '/login',
     pathMatch: 'full'
+  },
+  {
+    path: 'login',
+    component: LoginComponent
   },
   {
     path: 'main',

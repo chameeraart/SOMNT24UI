@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { ReturnService } from '../../Services/return.service';
 import { ActivatedRoute } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
+import { registerAppScopedDispatcher } from '@angular/core/primitives/event-dispatch';
 
 
 @Component({
@@ -19,6 +20,15 @@ export class ReturnFormComponent {
   itemId!: string;
   itemData: any = null;
   isLoading = true;
+  categories: any[] = [];
+  subCategories: any[] = [];
+  allSubCategories: any[] = []; 
+  modules: any[] = [];
+  submodules: any[] = [];
+  allSubsubmodules: any[] = [];
+
+
+
   constructor(
     private fb: FormBuilder,
     private returnService: ReturnService,
@@ -26,6 +36,7 @@ export class ReturnFormComponent {
     private toastr: ToastrService
   ) {
         this.returnForm = this.fb.group({
+          recId: [0],
           businessUnit: ['BU1'],
 
           moduleCode: [''],
@@ -45,9 +56,9 @@ export class ReturnFormComponent {
 
           status: ['1'],
 
-          // ✅ HARD CODE REQUIRED FIELDS
-          createdBy: ['ADMIN'],
-          lastUpdatedBy: ['ADMIN'],
+          // HARD CODE REQUIRED FIELDS
+          createdBy: [''],
+          lastUpdatedBy: [''],
           processingRequired: ['N'],
 
           timeStamp: [null], // will be ignored or handled by backend
@@ -62,23 +73,39 @@ export class ReturnFormComponent {
       console.log('this.itemId ',this.itemId )
     // Load data using the ID
     this.loadData(this.itemId);
+
+
+    //To Do Need Load Data Using Back End
+    this.LoadHardcodedData();
+    this.LoadHardcodedModuleData();
   }
 
-  loadData(id: string): void {
+loadData(id: string): void {
   this.isLoading = true;
+
   this.returnService.getReturn(id).subscribe({
     next: (data) => {
       this.itemData = data;
       this.isLoading = false;
 
+      const selectedCategory = this.categories.find(
+        c => c.id === (data.returnCategory?.id || data.returnCategory)
+      );
+
+     const selectedModule = this.modules.find(
+          c => c.id === (data.moduleCode?.id ?? data.moduleCode)
+        );
+
       this.returnForm.patchValue({
+        recId: data.recID,
         businessUnit: data.businessUnit,
-        moduleCode: data.moduleCode,
-        subModuleCode: data.subModuleCode,
+        moduleCode: selectedModule.id,
+        subModuleCode: selectedModule.name,
         retnType: data.retnType,
         description: data.description,
-        returnCategory: data.returnCategory,
-        subReturnCategory: data.subReturnCategory,
+        returnCategory: selectedCategory,
+
+        subReturnCategory: selectedCategory.name,
         validation: data.validation,
         salableReturn: data.salableReturn,
         deductFromSales: data.deductFromSales,
@@ -99,29 +126,108 @@ export class ReturnFormComponent {
   });
 }
 
-  onSubmit() {
-    if (this.returnForm.valid) {
-
-      const formData = this.returnForm.value;
-      console.log('data',formData)
-      this.returnService.createReturn(formData).subscribe({
-        next: (res) => {
-          console.log('Saved successfully', res);
-          alert('Saved Successfully');
-          // this.toastr.success('Saved Successfully', 'Success');
-
-          this.onClear(); // clear form after save
-        },
-        error: (err) => {
-          console.error('Error:', err);
-          alert('Error saving data ');
+    LoadHardcodedData() {
+          this.categories = [
+            { id: 'rd', name: 'Return Damaged Item' },
+            { id: 'rw', name: 'Return Wrong Item' },
+            { id: 'rn', name: 'Return Not Needed' }
+          ];
         }
-      });
 
-    } else {
-      this.returnForm.markAllAsTouched();
-    }
+        
+        LoadHardcodedModuleData() {
+          this.modules = [
+            { id: 'rt', name: 'Return Management' },
+            { id: 'iv', name: 'Inventory Management' },
+            { id: 'od', name: 'Order Processing' },
+            { id: 'cs', name: 'Customer Management' },
+            { id: 'ur', name: 'User Management' },
+            { id: 'py', name: 'Payment Processing' },
+            { id: 'rp', name: 'Reports & Analytics' },
+            { id: 'st', name: 'System Settings' }
+          ];
+        }
+
+
+            onCategoryChange(event: any) {
+            const selectedCategory = this.returnForm.get('returnCategory')?.value;
+
+            console.log('selectedCategory', selectedCategory);
+
+            if (selectedCategory) {
+              this.returnForm.patchValue({
+                subReturnCategory: selectedCategory.name 
+              });
+            } else {
+              this.returnForm.patchValue({
+                subReturnCategory: ''
+              });
+            }
+          }
+
+              onModuleChange(event: any) {
+                const selectedId = this.returnForm.get('moduleCode')?.value;
+
+                const selectedmodule = this.modules.find(x => x.id == selectedId);
+
+                if (selectedmodule) {
+                  this.returnForm.patchValue({
+                    subModuleCode: selectedmodule.name
+                  });
+                } else {
+                  this.returnForm.patchValue({
+                    subModuleCode: ''
+                  });
+                }
+            }
+
+  
+
+  onSubmit() {
+        if (this.returnForm.invalid) {
+          this.returnForm.markAllAsTouched();
+          return;
+        }
+
+const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+
+const username = currentUser.userName || currentUser.username || currentUser.name;
+
+
+  const formData = this.returnForm.value;
+
+  const payload = {
+    ...formData,
+    RetnType: formData.returnCategory?.id ,
+    returnCategory:formData.returnCategory?.id,
+     createdBy: username,
+     lastUpdatedBy:username
+
+  };
+
+
+  if (payload.recId && payload.recId > 0) {
+    this.returnService.updateReturn(payload).subscribe({
+      next: () => {
+        alert('Updated Successfully');
+        this.onClear();
+      },
+      error: () => {
+        alert('Error updating data');
+      }
+    });
+  } else {
+    this.returnService.createReturn(payload).subscribe({
+      next: () => {
+        alert('Saved Successfully');
+        this.onClear();
+      },
+      error: () => {
+        alert('Error saving data');
+      }
+    });
   }
+}
 
 
   onClear() {

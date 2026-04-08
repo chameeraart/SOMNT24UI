@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { RouterOutlet, RouterLink, RouterLinkActive } from "@angular/router";
+import { RouterOutlet, RouterLink, RouterLinkActive, Router } from "@angular/router";
 
 @Component({
   selector: 'app-main',
@@ -13,5 +13,15 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from "@angular/router";
   styleUrl: './main.component.css'
 })
 export class MainComponent {
+
+  constructor(private router: Router) {}
+
+
+  logout() {
+  if (confirm('Are you sure you want to logout?')) {
+    localStorage.clear();
+    this.router.navigate(['/login']);
+  }
+}
 
 }

@@ -55,43 +55,62 @@
   <div class="form-grid" style="margin-top: 1rem;">
 
     <!-- Module Code -->
-    <div class="field-group field-span-3">
-      <label class="field-label">Module Code</label>
-      <div class="input-pair">
-        <div class="input-pair-field">
-          <input type="text" class="field-input" formControlName="moduleCode">
-        </div>
-        <div class="input-pair-arrow">
-          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" viewBox="0 0 24 24">
-            <path d="M9 18l6-6-6-6"/>
-          </svg>
-        </div>
-        <div class="input-pair-field">
-          <input type="text" class="field-input" formControlName="subModuleCode">
-        </div>
-      </div>
+<div class="field-group field-span-3">
+  <label class="field-label">Module Code</label>
+
+  <div class="input-pair">
+    <!-- Module -->
+    <div class="input-pair-field">
+      <select class="field-input"
+              formControlName="moduleCode"
+              (change)="onModuleChange($event)">
+        <option value="">-- Select Module --</option>
+        <option *ngFor="let m of modules" [value]="m.id">
+          {{ m.id }}
+        </option>
+      </select>
     </div>
 
-    <!-- Return Category -->
-    <div class="field-group field-span-3">
-      <label class="field-label">Return Category</label>
-      <div class="input-pair">
-        <div class="input-pair-field">
-          <input type="text" class="field-input" formControlName="returnCategory" >
-        </div>
-        <div class="input-pair-arrow">
-          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" viewBox="0 0 24 24">
-            <path d="M9 18l6-6-6-6"/>
-          </svg>
-        </div>
-        <div class="input-pair-field">
-          <input type="text" class="field-input" formControlName="subReturnCategory"
-            >
-        </div>
-      </div>
+    <div class="input-pair-arrow">➡</div>
+
+    <!-- Sub Module (Auto Filled) -->
+    <div class="input-pair-field">
+      <input type="text"
+             class="field-input"
+             formControlName="subModuleCode"
+             readonly />
     </div>
+  </div>
+</div>
+
+    <div class="field-group field-span-3">
+  <label class="field-label">Return Category</label>
+
+
+<div class="input-pair">
+  <!-- Category (ID + Name selection) -->
+  <div class="input-pair-field">
+    <select class="field-input"
+            formControlName="returnCategory"
+            (change)="onCategoryChange($event)">
+      <option [ngValue]="null">-- Select Category --</option>
+      <option *ngFor="let cat of categories" [ngValue]="cat">
+        {{ cat.id }}
+      </option>
+    </select>
+  </div>
+
+  <div class="input-pair-arrow">➡</div>
+
+  <!-- Sub Category (Name only display) -->
+  <div class="input-pair-field">
+    <input type="text"
+           class="field-input"
+           formControlName="subReturnCategory"
+           readonly />
+  </div>
+</div>
+</div>
 
   </div>
 </div>
