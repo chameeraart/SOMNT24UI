@@ -1,0 +1,207 @@
+<div class="page-wrapper">
+  <div class="form-card">
+
+    <!-- Header -->
+    <div class="card-header">
+      <div class="header-icon">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M9 11l3 3L22 4"/>
+          <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+        </svg>
+      </div>
+      <div>
+        <p class="card-title">Return Configuration</p>
+        <p class="card-subtitle">Define return type rules and behavior</p>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="returnForm" (ngSubmit)="onSubmit()">
+      <div class="form-body">
+
+        <!-- Basic Info -->
+        <div>
+          <div class="section-label">Basic Info</div>
+          <div class="form-grid" style="margin-top: 1rem;">
+
+            <div class="field-group">
+              <label class="field-label">
+                Return Type
+                <span class="required-badge">REQUIRED</span>
+              </label>
+              <input type="text" class="field-input" formControlName="retnType" placeholder="e.g. RETN-001">
+              <span class="field-error" *ngIf="returnForm.get('retnType')?.invalid && returnForm.get('retnType')?.touched">
+                Return type is required
+              </span>
+            </div>
+
+            <div class="field-group field-span-2">
+              <label class="field-label">
+                Description
+                <span class="required-badge">REQUIRED</span>
+              </label>
+              <input type="text" class="field-input" formControlName="description" placeholder="Short description">
+              <span class="field-error" *ngIf="returnForm.get('description')?.invalid && returnForm.get('description')?.touched">
+                Description is required
+              </span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Classification -->
+       <div>
+  <div class="section-label">Classification</div>
+  <div class="form-grid" style="margin-top: 1rem;">
+
+    <!-- Module Code -->
+    <div class="field-group field-span-3">
+      <label class="field-label">Module Code</label>
+      <div class="input-pair">
+        <div class="input-pair-field">
+          <span class="input-prefix">MOD</span>
+          <input type="text" class="field-input" formControlName="moduleCode"
+            placeholder="Module code">
+        </div>
+        <div class="input-pair-arrow">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" viewBox="0 0 24 24">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+        </div>
+        <div class="input-pair-field">
+          <span class="input-prefix">SUB</span>
+          <input type="text" class="field-input" formControlName="subModuleCode"
+            placeholder="Sub-module code">
+        </div>
+      </div>
+    </div>
+
+    <!-- Return Category -->
+    <div class="field-group field-span-3">
+      <label class="field-label">Return Category</label>
+      <div class="input-pair">
+        <div class="input-pair-field">
+          <span class="input-prefix">CAT</span>
+          <input type="text" class="field-input" formControlName="returnCategory"
+            placeholder="Category">
+        </div>
+        <div class="input-pair-arrow">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" viewBox="0 0 24 24">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+        </div>
+        <div class="input-pair-field">
+          <span class="input-prefix">SUB</span>
+          <input type="text" class="field-input" formControlName="subReturnCategory"
+            placeholder="Sub-category">
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+        <!-- Validation -->
+        <div>
+          <div class="section-label">Return Value Validation</div>
+          <div class="radio-group" style="margin-top: 1rem;">
+
+            <label class="radio-option" [class.selected]="returnForm.get('validation')?.value === 'No'" (click)="returnForm.get('validation')?.setValue('No')">
+              <input type="radio" value="No" formControlName="validation">
+              <span class="radio-icon"></span>
+              <span>
+                <span class="radio-label">No</span>
+                <span class="radio-desc">No validation required</span>
+              </span>
+            </label>
+
+            <label class="radio-option" [class.selected]="returnForm.get('validation')?.value === 'Mandatory'" (click)="returnForm.get('validation')?.setValue('Mandatory')">
+              <input type="radio" value="Mandatory" formControlName="validation">
+              <span class="radio-icon"></span>
+              <span>
+                <span class="radio-label">Mandatory</span>
+                <span class="radio-desc">Value must be provided</span>
+              </span>
+            </label>
+
+            <label class="radio-option" [class.selected]="returnForm.get('validation')?.value === 'WithConfirmation'" (click)="returnForm.get('validation')?.setValue('WithConfirmation')">
+              <input type="radio" value="WithConfirmation" formControlName="validation">
+              <span class="radio-icon"></span>
+              <span>
+                <span class="radio-label">With Confirmation</span>
+                <span class="radio-desc">Prompts user to confirm</span>
+              </span>
+            </label>
+
+          </div>
+        </div>
+
+        <!-- Options -->
+        <div>
+          <div class="section-label">Options</div>
+          <div class="checkbox-group" style="margin-top: 1rem;">
+
+            <label class="checkbox-option">
+              <input type="checkbox" formControlName="salableReturn">
+              <span class="checkbox-box">
+                <svg class="check-icon" width="10" height="10" viewBox="0 0 10 10" fill="none">
+                  <path d="M2 5l2.5 2.5L8 3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="checkbox-text">
+                <span class="checkbox-label">Salable Return</span>
+                <span class="checkbox-desc">This return type can be resold</span>
+              </span>
+            </label>
+
+            <label class="checkbox-option">
+              <input type="checkbox" formControlName="deductFromSales">
+              <span class="checkbox-box">
+                <svg class="check-icon" width="10" height="10" viewBox="0 0 10 10" fill="none">
+                  <path d="M2 5l2.5 2.5L8 3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="checkbox-text">
+                <span class="checkbox-label">Deduct From Sales</span>
+                <span class="checkbox-desc">Deducted from total sales figures</span>
+              </span>
+            </label>
+
+            <label class="checkbox-option">
+              <input type="checkbox" formControlName="active">
+              <span class="checkbox-box">
+                <svg class="check-icon" width="10" height="10" viewBox="0 0 10 10" fill="none">
+                  <path d="M2 5l2.5 2.5L8 3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="checkbox-text">
+                <span class="checkbox-label">Active</span>
+                <span class="checkbox-desc">Enable this return type</span>
+              </span>
+            </label>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="form-footer">
+        <div class="footer-status">
+          <span class="status-error" *ngIf="returnForm.invalid && returnForm.touched">
+            Please fill in all required fields
+          </span>
+        </div>
+        <div class="footer-actions">
+          <button type="button" class="btn-secondary" (click)="onClear()">Cancel</button>
+          <button type="submit" class="btn-primary" [disabled]="returnForm.invalid">
+            Save
+          </button>
+        </div>
+      </div>
+
+    </form>
+  </div>
+</div>

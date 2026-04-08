@@ -1,0 +1,128 @@
+<div class="page-wrapper">
+
+  <!-- Search Panel -->
+  <div class="card search-card mb-4">
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <svg width="18" height="18" fill="none" stroke="#0d6efd" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+      </svg>
+      <span class="search-title">Search Return Types</span>
+    </div>
+
+    <form [formGroup]="form">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label">Return Type</label>
+          <input type="text" formControlName="returnType"
+            class="form-control form-control-sm" placeholder="e.g. RETN-001">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Module Code</label>
+          <input type="text" formControlName="moduleCode"
+            class="form-control form-control-sm" placeholder="Module code">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Description</label>
+          <input type="text" formControlName="description"
+            class="form-control form-control-sm" placeholder="Search by description">
+        </div>
+      </div>
+
+      <div class="row mt-3 align-items-center">
+        <div class="col-auto">
+          <div class="form-check">
+            <input type="checkbox" formControlName="activeOnly"
+              class="form-check-input" id="activeOnly">
+            <label class="form-check-label small fw-medium" for="activeOnly">
+              Active Only
+            </label>
+          </div>
+        </div>
+        <div class="col-auto ms-auto d-flex gap-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm"
+            (click)="onResetForm()">
+            Clear
+          </button>
+          <button type="button" class="btn btn-primary btn-sm"
+              (click)="onSearch()">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" class="me-1">
+                <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+              </svg>
+              Search
+            </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Results Header -->
+  <div class="d-flex align-items-center justify-content-between mb-2 px-1">
+    <span class="results-count">{{ data?.length ?? 0 }} result(s) found</span>
+    <button class="btn btn-success btn-sm" routerLink="/returntype/new">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"
+        stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" class="me-1">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+      New
+    </button>
+  </div>
+
+  <!-- Table -->
+  <div class="card table-card mb-3">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th style="width: 160px;">Return Type</th>
+          <th>Description</th>
+          <th style="width: 160px;" class="text-center">Module Code</th>
+          <th style="width: 80px;" class="text-center">Active</th>
+          <th style="width: 220px;" class="text-center">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngIf="!data || data.length === 0">
+          <td colspan="5" class="empty-state">
+            <svg width="36" height="36" fill="none" stroke="#9ca3af" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M9 11l3 3L22 4"/>
+              <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+            </svg>
+            No records found. Adjust your search and try again.
+          </td>
+        </tr>
+
+        <tr *ngFor="let item of data">
+          <td class="fw-medium text-primary">{{ item.retnType }}</td>
+          <td class="text-secondary">{{ item.description }}</td>
+          <td class="text-center">
+            <span class="badge-module">{{ item.moduleCode }}</span>
+          </td>
+          <td class="text-center">
+            <span *ngIf="item.active" class="dot-active"></span>
+            <span *ngIf="!item.active" class="dot-inactive"></span>
+          </td>
+          <!-- ✅ All 3 buttons in one line -->
+          <td class="text-center">
+            <div class="action-buttons">
+              <button class="btn btn-outline-secondary btn-sm"
+               >Copy</button>
+              <button class="btn btn-primary btn-sm"(click)="onEdit(item)">Edit</button>
+              <button class="btn btn-danger btn-sm" (click)="onDelete(item.recID)">Delete</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Footer -->
+  <div class="page-footer">
+    <button class="btn btn-outline-secondary btn-sm" (click)="onExit()">
+      Exit
+    </button>
+  </div>
+
+</div>
