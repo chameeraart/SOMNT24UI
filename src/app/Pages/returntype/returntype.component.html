@@ -29,9 +29,13 @@
                 Return Type
                 <span class="required-badge">REQUIRED</span>
               </label>
-              <input type="text" class="field-input" formControlName="retnType" placeholder="e.g. RETN-001">
+              <input type="text" class="field-input" formControlName="retnType"
+                placeholder="e.g. AR"
+                maxlength="2"
+                style="text-transform: uppercase">
               <span class="field-error" *ngIf="returnForm.get('retnType')?.invalid && returnForm.get('retnType')?.touched">
-                Return type is required
+                <ng-container *ngIf="returnForm.get('retnType')?.errors?.['required']">Return type is required</ng-container>
+                <ng-container *ngIf="returnForm.get('retnType')?.errors?.['maxlength']">Maximum 2 characters allowed</ng-container>
               </span>
             </div>
 
@@ -50,70 +54,60 @@
         </div>
 
         <!-- Classification -->
-       <div>
-  <div class="section-label">Classification</div>
-  <div class="form-grid" style="margin-top: 1rem;">
+        <div>
+          <div class="section-label">Classification</div>
+          <div class="form-grid" style="margin-top: 1rem;">
 
-    <!-- Module Code -->
-<div class="field-group field-span-3">
-  <label class="field-label">Module Code</label>
+            <!-- Module Code -->
+            <div class="field-group field-span-3">
+              <label class="field-label">Module Code</label>
+              <div class="input-pair">
+                <div class="input-pair-field">
+                  <select class="field-input"
+                          formControlName="moduleCode"
+                          (change)="onModuleChange($event)">
+                    <option value="">-- Select Module --</option>
+                    <option *ngFor="let m of modules" [value]="m.id">
+                      {{ m.id }}
+                    </option>
+                  </select>
+                </div>
+                <div class="input-pair-arrow">➡</div>
+                <div class="input-pair-field">
+                  <input type="text"
+                         class="field-input"
+                         formControlName="subModuleCode"
+                         readonly />
+                </div>
+              </div>
+            </div>
 
-  <div class="input-pair">
-    <!-- Module -->
-    <div class="input-pair-field">
-      <select class="field-input"
-              formControlName="moduleCode"
-              (change)="onModuleChange($event)">
-        <option value="">-- Select Module --</option>
-        <option *ngFor="let m of modules" [value]="m.id">
-          {{ m.id }}
-        </option>
-      </select>
-    </div>
+            <!-- Return Category -->
+            <div class="field-group field-span-3">
+              <label class="field-label">Return Category</label>
+              <div class="input-pair">
+                <div class="input-pair-field">
+                  <select class="field-input"
+                          formControlName="returnCategory"
+                          (change)="onCategoryChange($event)">
+                    <option value="">-- Select Category --</option>
+                    <option *ngFor="let cat of categories" [value]="cat.id">
+                      {{ cat.id }}
+                    </option>
+                  </select>
+                </div>
+                <div class="input-pair-arrow">➡</div>
+                <div class="input-pair-field">
+                  <input type="text"
+                         class="field-input"
+                         formControlName="subReturnCategory"
+                         readonly />
+                </div>
+              </div>
+            </div>
 
-    <div class="input-pair-arrow">➡</div>
-
-    <!-- Sub Module (Auto Filled) -->
-    <div class="input-pair-field">
-      <input type="text"
-             class="field-input"
-             formControlName="subModuleCode"
-             readonly />
-    </div>
-  </div>
-</div>
-
-    <div class="field-group field-span-3">
-  <label class="field-label">Return Category</label>
-
-
-<div class="input-pair">
-  <!-- Category (ID + Name selection) -->
-  <div class="input-pair-field">
-    <select class="field-input"
-            formControlName="returnCategory"
-            (change)="onCategoryChange($event)">
-      <option [ngValue]="null">-- Select Category --</option>
-      <option *ngFor="let cat of categories" [ngValue]="cat">
-        {{ cat.id }}
-      </option>
-    </select>
-  </div>
-
-  <div class="input-pair-arrow">➡</div>
-
-  <!-- Sub Category (Name only display) -->
-  <div class="input-pair-field">
-    <input type="text"
-           class="field-input"
-           formControlName="subReturnCategory"
-           readonly />
-  </div>
-</div>
-</div>
-
-  </div>
-</div>
+          </div>
+        </div>
 
         <!-- Validation -->
         <div>
@@ -205,12 +199,14 @@
           <span class="status-error" *ngIf="returnForm.invalid && returnForm.touched">
             Please fill in all required fields
           </span>
-        </div>
+        </div> 
         <div class="footer-actions">
-          <button type="button" class="btn-secondary" (click)="onClear()">Cancel</button>
           <button type="submit" class="btn-primary" [disabled]="returnForm.invalid">
             Save
           </button>
+          <button type="button" class="btn-secondary" (click)="onClear()">Clear</button>
+           <button type="button" class="btn-secondary" (click)="onListPage()">List Page</button>
+          <button type="button" class="btn-secondary" (click)="onMain()">Main Menu</button>
         </div>
       </div>
 

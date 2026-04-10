@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ReturnService } from '../../Services/return.service';
+import { ToastrService } from 'ngx-toastr';
 import { Router } from '@angular/router';
 
 @Component({
@@ -9,7 +10,8 @@ import { Router } from '@angular/router';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './returntypelist.component.html',
-  styleUrls: ['./returntypelist.component.css']
+  styleUrls: ['./returntypelist.component.css'],
+  encapsulation: ViewEncapsulation.None, 
 })
 export class ReturntypelistComponent implements OnInit {
 
@@ -17,7 +19,7 @@ export class ReturntypelistComponent implements OnInit {
   data: any[] = [];
   allData: any[] = []; 
 
-  constructor(private fb: FormBuilder, private returnService: ReturnService,private router: Router) {}
+  constructor(private fb: FormBuilder, private returnService: ReturnService,private router: Router, private toastr: ToastrService) {}
 
   ngOnInit(): void {
     this.initForm();
@@ -37,8 +39,7 @@ export class ReturntypelistComponent implements OnInit {
     loadData(){
     this.returnService.getAllReturns().subscribe(result=>{
       this.data = Object.assign([],result); 
-       this.allData = Object.assign([],result); 
-      console.log('this.data',this.data) 
+       this.allData = Object.assign([],result);  
     })
   }
 
@@ -50,21 +51,27 @@ export class ReturntypelistComponent implements OnInit {
     this.loadData();
   }
 
-  // Actions
   onEdit(item: any) {
-    console.log('Edit:', item);
-    console.log(item.recID);
       this.router.navigate(['/returntype', item.recID]);
   }
 
-  // returntypelist.component.ts
+
+
 onDelete(id: any): void {
-  console.log('id',id)
+  const confirmed = window.confirm('Are you sure you want to delete this record?');
+  
+  if (!confirmed) return;
+
   this.returnService.deleteReturn(id).subscribe({
     next: () => {
       this.data = this.data.filter(x => x.recID !== id);
+      this.toastr.success('Record deleted successfully');
+       this.loadData();
     },
-    error: (err) => console.error('Delete failed', err)
+    error: (err) => {
+      console.error('Delete failed', err);
+      this.toastr.error('Failed to delete record');
+    }
   });
 }
 
@@ -88,12 +95,12 @@ onSearch(): void {
   });
 }
 
-  onNew() {
-    console.log('New clicked');
-  }
+onNew(): void {
+  this.router.navigate(['/returntype']);
+}
 
   onExit() {
-    console.log('Exit clicked');
+    this.router.navigate(['/main']);
   }
 
 }

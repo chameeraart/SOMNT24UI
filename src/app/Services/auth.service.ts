@@ -23,7 +23,6 @@ export class AuthService {
         map(response => {
           if (response) {
             console.log(response);
-            // store only response directly (better)
             localStorage.setItem('currentUser', JSON.stringify(response));
           }
           return response;
