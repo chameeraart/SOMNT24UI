@@ -89,8 +89,7 @@
             <span class="badge-module">{{ item.moduleCode }}</span>
           </td>
           <td class="text-center">
-            <span *ngIf="item.active" class="dot-active"></span>
-            <span *ngIf="!item.active" class="dot-inactive"></span>
+            <span [class]="item.status === '1' ? 'dot-active' : 'dot-inactive'"></span>
           </td>
           <td class="text-center">
             <div class="action-buttons">

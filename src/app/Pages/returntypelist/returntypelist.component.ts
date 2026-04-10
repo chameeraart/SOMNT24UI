@@ -39,7 +39,7 @@ export class ReturntypelistComponent implements OnInit {
     loadData(){
     this.returnService.getAllReturns().subscribe(result=>{
       this.data = Object.assign([],result); 
-       this.allData = Object.assign([],result);  
+       this.allData = Object.assign([],result); 
     })
   }
 
